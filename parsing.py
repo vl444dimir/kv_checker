@@ -8,7 +8,7 @@ from pathlib import Path
 import requests
 
 from krisha_import import read_krisha_page
-from sources import KZ_TIME, SOURCES, identity, scan_source
+from sources import KZ_TIME, SOURCES, identity, scan_source, source_supported
 from thumbnails import Thumbnails
 from tracker import exclusive, publication, write_book
 from listing_details import enrich
@@ -86,6 +86,9 @@ def _collect(folder, filters, sites, progress, stop, photos, only_new, krisha_fi
                 failed.append(site)
                 status += f" · ошибок {len(errors)}\n{errors[0]}"
             progress(site, status)
+            continue
+        if not source_supported(site, filters.city):
+            progress(site, f"Нет каталога для города {filters.city}")
             continue
         progress(site, "Открываю каталог…")
         try:

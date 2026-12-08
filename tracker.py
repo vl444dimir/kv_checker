@@ -20,7 +20,7 @@ from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.worksheet.datavalidation import DataValidation
 import requests
 
-from sources import KZ_TIME, Flat, identity, photo_link, scan_source
+from sources import KZ_TIME, Flat, identity, photo_link, scan_source, source_supported
 
 
 ROOT = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
@@ -246,6 +246,9 @@ def run(filters, sources, progress, book=BOOK, export_only=False):
     with exclusive(book.parent), closing(open_queue(book.parent)) as db:
         if not export_only:
             for source in sources:
+                if not source_supported(source, filters.city):
+                    progress(f"{source} · нет каталога для города {filters.city}")
+                    continue
                 progress(f"{source} · проверка…")
                 try:
                     n, m = scan_source(source, filters, lambda a: queue(db, a), progress)

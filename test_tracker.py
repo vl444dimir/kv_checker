@@ -9,7 +9,7 @@ from unittest.mock import patch
 from bs4 import BeautifulSoup
 from openpyxl import load_workbook
 
-from sources import Filters, Flat, scan_source
+from sources import CITIES, Filters, Flat, SOURCES, catalog, same_city, scan_source, source_supported
 from tracker import flush, open_queue, queue
 
 
@@ -60,6 +60,27 @@ class CheckerTest(unittest.TestCase):
                 self.assertEqual(wb["Квартиры"]["Z2"].value, "Осмотр назначен")
                 self.assertIn("W3", wb["Квартиры"]["X3"].value)
                 self.assertEqual(wb["Квартиры"].max_row, 3)
+
+    def test_all_ninety_cities_and_aliases(self):
+        self.assertEqual(len(CITIES), 90)
+        for city in CITIES:
+            f = Filters(city=city)
+            self.assertTrue(source_supported("Krisha.kz", city))
+            self.assertTrue(source_supported("OLX.kz", city))
+            self.assertTrue(catalog("Krisha.kz", f, 1)[0].startswith("https://krisha.kz/prodazha/kvartiry/"))
+            self.assertTrue(catalog("OLX.kz", f, 1)[0].startswith("https://www.olx.kz/nedvizhimost/prodazha-kvartiry/"))
+            for site in ("Этажи", "KN.kz"):
+                if source_supported(site, city):
+                    self.assertTrue(catalog(site, f, 1)[0].startswith("https://"))
+                else:
+                    with self.assertRaises(ValueError):
+                        catalog(site, f, 1)
+        self.assertTrue(same_city("Алматы, Бостандыкский р-н", "Алматы"))
+        self.assertTrue(same_city("Приозерск", "Приозёрск"))
+        for actual, expected in (("Конаев (Капчагай)", "Конаев"), ("Зыряновск", "Алтай"),
+                                 ("Затобольск", "Тобыл"), ("Жетыген", "Алатау")):
+            self.assertTrue(same_city(actual, expected))
+        self.assertFalse(same_city("Астана", "Алматы"))
 
 
 if __name__ == "__main__":

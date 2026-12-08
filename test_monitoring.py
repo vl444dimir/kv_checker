@@ -99,6 +99,12 @@ class MonitorTest(unittest.TestCase):
             self.assertEqual(self.session.cycle(Filters(), ["Этажи"], self.tell, Event()), [])
         self.assertIn(("Этажи", Filters()), self.session.ready)
 
+    def test_unsupported_source_is_skipped_without_error(self):
+        with patch("monitoring.scan_source") as scan:
+            failed = self.session.cycle(Filters(city="Тараз"), ["Этажи"], self.tell, Event())
+        self.assertEqual(failed, [])
+        scan.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

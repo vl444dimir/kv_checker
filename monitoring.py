@@ -9,7 +9,7 @@ from zipfile import BadZipFile
 
 import requests
 
-from sources import KZ_TIME, identity, scan_source
+from sources import KZ_TIME, identity, scan_source, source_supported
 from tracker import exclusive, write_book
 
 
@@ -104,6 +104,9 @@ class Monitor:
             for source in sources:
                 if stop.is_set():
                     break
+                if not source_supported(source, filters.city):
+                    notify("log", f"{source} · нет каталога для города {filters.city}")
+                    continue
                 scope = (source, filters)
                 baseline = scope not in self.ready
                 notify("source", (source, baseline))

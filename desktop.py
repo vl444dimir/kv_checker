@@ -12,7 +12,7 @@ from urllib.parse import urlencode
 from monitoring import Monitor
 from notifications import notify_flat
 from parsing import collect
-from sources import CITIES, Filters, SOURCES, catalog
+from sources import CITIES, Filters, SOURCES, catalog, source_supported
 from tracker import ROOT, TEMPLATE, run
 
 
@@ -381,7 +381,9 @@ class FilterDialog(tk.Toplevel):
             label(pane, title, color=SOFT).grid(row=row*2+1,column=col,sticky="w",padx=(0,8),pady=(7,2))
             if key in ("city", "interval"):
                 widget = ttk.Combobox(pane,textvariable=var,values=list(CITIES) if key=="city" else INTERVALS,
-                                      state="readonly",width=17)
+                                      state="readonly",width=17,height=15 if key=="city" else 10)
+                if key == "city":
+                    widget.bind("<<ComboboxSelected>>", lambda _: self.update_site_hint())
             else:
                 widget = ttk.Entry(pane,textvariable=var,width=17)
             widget.grid(row=row*2+2,column=col,sticky="ew",padx=(0,9))
@@ -394,6 +396,8 @@ class FilterDialog(tk.Toplevel):
         for i, site in enumerate(SOURCES):
             var = self.selected[site] = tk.BooleanVar(value=site in data["sources"])
             ttk.Checkbutton(sites,text=site,variable=var).grid(row=i//2,column=i%2,sticky="w",padx=(0,20))
+        self.site_hint = label(sites, size=9, color=SOFT, wraplength=320, justify="left")
+        self.update_site_hint()
         if parsing:
             self.include_photos = tk.BooleanVar(self, value=True)
             ttk.Checkbutton(pane,text="Добавить миниатюры в Excel",variable=self.include_photos).grid(
@@ -416,6 +420,15 @@ class FilterDialog(tk.Toplevel):
         self.protocol("WM_DELETE_WINDOW", self.dismiss)
         if not parsing:
             self.grab_set()
+
+    def update_site_hint(self):
+        city = self.fields["city"].get()
+        missing = [s for s in SOURCES if not source_supported(s, city)]
+        if missing:
+            self.site_hint.config(text="Для этого города нет каталога: " + ", ".join(missing))
+            self.site_hint.grid(row=2, column=0, columnspan=2, sticky="w", pady=(4, 0))
+        else:
+            self.site_hint.grid_remove()
 
     def dismiss(self):
         self.destroy()
@@ -444,6 +457,8 @@ class FilterDialog(tk.Toplevel):
             sources = [n for n,v in self.selected.items() if v.get()]
             if not sources:
                 raise ValueError("Выберите хотя бы одну площадку.")
+            if not any(source_supported(s, f.city) for s in sources):
+                raise ValueError(f"Для города {f.city} выберите доступную площадку.")
             data = {"filters":asdict(f),"sources":sources}
             if "interval" in self.fields:
                 data.update(interval=int(self.fields["interval"].get()), notifications=self.notifications.get())
@@ -496,6 +511,15 @@ class ParsingDialog(FilterDialog):
         else:
             self.clear_files.pack_forget()
             self.file_hint.config(text="Если Крыша недоступна, откройте её в браузере и сохраните страницы поиска через Ctrl+S.")
+
+    def update_site_hint(self):
+        city = self.fields["city"].get()
+        missing = [s for s in SOURCES if not source_supported(s, city)]
+        if missing:
+            self.site_hint.config(text="Для этого города нет каталога: " + ", ".join(missing))
+            self.site_hint.grid(row=2, column=0, columnspan=2, sticky="w", pady=(4, 0))
+        else:
+            self.site_hint.grid_remove()
 
     def dismiss(self):
         if self.running:

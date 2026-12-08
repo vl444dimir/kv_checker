@@ -13,14 +13,130 @@ import requests
 from playwright.sync_api import Error as BrowserError, TimeoutError as BrowserTimeout, sync_playwright
 
 
-# Each portal uses its own city directory.
+# Each portal uses its own city directory; None means the portal has no catalogue for that city.
 CITIES = {
+    "Абай": ("karagandinskaja-oblast-abaj", None, "abay_4197", "abaj", "Абае"),
+    "Акколь": ("akkol", None, "akkol_431", None, None),
+    "Аксай": ("aksaj", None, "aksay_3843", None, None),
+    "Аксу": ("aksu", "aksu", "aksu_5689", None, None),
+    "Актау": ("aktau", "aktau", "aktau_5633", "aktau", "Актау"),
+    "Актобе": ("aktobe", "aktobe", "aktobe", "aktobe", "Актобе"),
+    "Алатау": ("zhetygen", None, "zhetigen", None, None),
+    "Алга": ("alga", None, "alga", None, None),
+    "Алматы": ("almaty", "almaty", "alma-ata", "almaty", "Алматы"),
+    "Алтай": ("altai", None, "zyryanovsk", None, None),
+    "Аральск": ("aralsk", None, "aralsk", None, None),
+    "Аркалык": ("arkalyk", None, "arkalyk", None, None),
+    "Арысь": ("arys", None, "arys", None, None),
+    "Астана": ("astana", "astana", "astana", "astana", "Астане"),
+    "Атбасар": ("atbasar", None, "atbasar", None, None),
+    "Атырау": ("atyrau", "atyrau", "atyrau", "atyrau", "Атырау"),
+    "Аягоз": ("ajagoz", None, "ayagoz", None, None),
+    "Байконур": ("bajkonur", None, "baykonur", None, None),
+    "Балхаш": ("balhash", None, "balhash", "balhash", "Балхаше"),
+    "Боралдай": ("boroldaj-burundaj", None, "boralday", None, None),
+    "Булаево": ("bulaevo", None, "bulaevo", None, None),
+    "Державинск": ("derzhavinsk", None, "derjavinsk", None, None),
+    "Ерейментау": ("erejmentau", None, "ereymentau", None, None),
+    "Есик": ("esik", None, "esik", None, None),
+    "Есиль": ("esil", None, "esil", None, None),
+    "Жанаозен": ("zhanaozen", None, "janaozen", None, None),
+    "Жанатас": ("zhanatas", None, "janatas", None, None),
+    "Жаркент": ("zharkent", None, "zharkent", None, None),
+    "Жезказган": ("zhezkazgan", None, "jezkazgan", "zhezkazgan", "Жезказгане"),
+    "Жетысай": ("zhetysaj", None, "jetysay", None, None),
+    "Житикара": ("zhitikara", None, "zhitikara_4899", None, None),
+    "Зайсан": ("zajsan", None, "zaysan", None, None),
+    "Казалинск": ("kazalinsk", None, "kazalinsk", None, None),
+    "Кандыагаш": ("kandyagash", None, "kandyagash", None, None),
+    "Караганда": ("karaganda", None, "karaganda", "karaganda", "Караганде"),
+    "Каражал": ("karazhal", None, "karajal", None, None),
+    "Каратау": ("karatau", None, "karatau", None, None),
+    "Каркаралинск": ("karkaralinsk", None, "karkaralinsk", None, None),
+    "Каскелен": ("kaskelen", None, "kaskelen", None, None),
+    "Кентау": ("kentau", None, "kentau_7139", None, None),
+    "Кокшетау": ("kokshetau", "kokshetau", "kokshetau", "kokshetau", "Кокшетау"),
+    "Конаев": ("konaev", None, "kapshagay_1485", None, None),
+    "Костанай": ("kostanaj", "kostanay", "kostanay", "kostanay", "Костанае"),
+    "Косшы": ("kosshy", None, "kosshy", None, None),
+    "Кульсары": ("kulsary", None, "kulsary", None, None),
+    "Курчатов": ("kurchatov", None, "kurchatov", None, None),
+    "Кызылорда": ("kyzylorda", None, "kyzylorda", None, None),
+    "Ленгер": ("lenger", None, "lenger", None, None),
+    "Лисаковск": ("lisakovsk", None, "lisakovsk", None, None),
+    "Макинск": ("makinsk", None, "makinsk", None, None),
+    "Мамлютка": ("mamljutka", None, "mamlyutka", None, None),
+    "Павлодар": ("pavlodar", "pavlodar", "pavlodar", "pavlodar", "Павлодаре"),
     "Петропавловск": ("petropavlovsk", "petropavlovsk", "petropavlovsk", "petropavlovsk", "Петропавловске"),
-    "Алматы": ("almaty", "almaty", "almaty", "almaty", "Алматы"),
-    "Караганда": ("karaganda", "karaganda", "karaganda", "karaganda", "Караганде"),
+    "Приозёрск": ("priozjorsk", None, "priozersk", None, None),
+    "Риддер": ("ridder", None, "ridder", None, None),
+    "Рудный": ("rudnyj", None, "rudnyy", None, None),
+    "Сарань": ("saran", None, "saran", "saran", "Сарани"),
+    "Сарканд": ("sarkand", None, "sarkan_1839", None, None),
+    "Сарыагаш": ("saryagash", None, "saryagash_7035", None, None),
+    "Сатпаев": ("satpaev", None, "satpaev_4425", None, None),
+    "Семей": ("semej", "semey", "semey", "semey", "Семее"),
+    "Сергеевка": ("sergeevka", None, "sergeevka_6673", None, None),
+    "Серебрянск": ("serebrjansk", None, "serebryansk", None, None),
+    "Степногорск": ("stepnogorsk", None, "stepnogorsk", None, None),
+    "Степняк": ("stepnjak", None, "stepnyak", None, None),
+    "Тайынша": ("tajynsha", None, "tayynsha", None, None),
+    "Талгар": ("talgar", None, "talgar", None, None),
+    "Талдыкорган": ("taldykorgan", None, "taldykorgan", None, None),
+    "Тараз": ("taraz", None, "taraz", "taraz", "Таразе"),
+    "Текели": ("tekeli", None, "tekeli", None, None),
+    "Темир": ("temir", None, "temir", None, None),
+    "Темиртау": ("temirtau", None, "temirtau", "temirtau", "Темиртау"),
+    "Тобыл": ("tobol", None, "zatobolsk", None, None),
+    "Туркестан": ("turkestan", None, "turkestan", None, None),
+    "Уральск": ("uralsk", "uralsk", "uralsk", "uralsk", "Уральске"),
+    "Усть-Каменогорск": ("ust-kamenogorsk", "ust-kamenogorsk", "ust-kamenogorsk", "ust-kamenogorsk", "Усть-Каменогорске"),
+    "Ушарал": ("usharal", None, "usharal_1155", None, None),
+    "Уштобе": ("ushtobe", None, "ushtobe", None, None),
+    "Форт-Шевченко": ("fort-shevchenko", None, "fort-shevchenko", None, None),
+    "Хромтау": ("hromtau", None, "hromtau", None, None),
+    "Шалкар": ("shalkar", None, "shalkar_1007", None, None),
+    "Шар": ("shar", None, "shar", None, None),
+    "Шардара": ("shardara", None, "shardara_7227", None, None),
+    "Шахтинск": ("shahtinsk", None, "shahtinsk", "shahtinsk", "Шахтинске"),
+    "Шемонаиха": ("shemonaixa", None, "shemonaiha", None, None),
+    "Шу": ("shu", None, "shu", None, None),
+    "Шымкент": ("shymkent", "shymkent", "shymkent", "shymkent", "Шымкенте"),
+    "Щучинск": ("shhuchinsk", None, "schuchinsk", None, None),
+    "Экибастуз": ("ekibastuz", "ekibastuz", "ekibastuz", None, None),
+    "Эмба": ("jemba", None, "emba", None, None),
+}
+CITY_ALIASES = {
+    "Алатау": ("Жетыген", "Алатау (Жетыген)"),
+    "Алтай": ("Зыряновск", "Алтай (Зыряновск)"),
+    "Арысь": ("Арыс",),
+    "Астана": ("Нур-Султан",),
+    "Боралдай": ("Боралдай (Бурундай)", "Бурундай"),
+    "Конаев": ("Конаев (Капчагай)", "Капшагай", "Капчагай"),
+    "Тобыл": ("Затобольск", "Тобыл (Затобольск)"),
 }
 SOURCES = ("Krisha.kz", "Этажи", "OLX.kz", "KN.kz")
 KZ_TIME = timezone(timedelta(hours=5))
+
+
+def _city_key(name):
+    return clean(name).split(",")[0].strip().casefold().replace("ё", "е")
+
+
+def same_city(actual, expected):
+    key = _city_key(actual)
+    if not key:
+        return False
+    accepted = {_city_key(expected), *(_city_key(alias) for alias in CITY_ALIASES.get(expected, ()))}
+    return key in accepted
+
+
+def source_supported(source, city):
+    entry = CITIES.get(city)
+    if not entry:
+        return False
+    index = {"Krisha.kz": 0, "Этажи": 1, "OLX.kz": 2, "KN.kz": 3}.get(source)
+    return index is not None and bool(entry[index])
 
 
 @dataclass(frozen=True)
@@ -65,7 +181,7 @@ class Flat:
     updated_at: str | None = None
 
     def matches(self, f):
-        if self.city.casefold() != f.city.casefold() or not self.price or self.price <= 0:
+        if not same_city(self.city, f.city) or not self.price or self.price <= 0:
             return False
         if self.floor and self.floors and self.floor > self.floors:
             return False
@@ -273,7 +389,8 @@ def kn(soup, f, base):
     cards = soup.select(".kn-container-limit-max > .row > .col-12 > div[data-object-id]")
     flats = []
     heading = label(soup, "h1").casefold()
-    if "продажа квартир" not in heading or CITIES[f.city][4].casefold() not in heading:
+    expected_name = CITIES[f.city][4]
+    if "продажа квартир" not in heading or not expected_name or expected_name.casefold() not in heading:
         raise ValueError("Каталог вернул другую категорию или город.")
     for card in cards:
         a = card.select_one("a[title][href*='/card/']")
@@ -347,7 +464,7 @@ def olx(soup, f, base):
             continue
         location = label(card, '[data-testid="location-date"]').split(" - ")[0].split(",")[0].strip()
         p = money(label(card, '[data-testid="ad-price"]'))
-        if location.casefold() == f.city.casefold() and p and (not f.price or p <= f.price):
+        if same_city(location, f.city) and p and (not f.price or p <= f.price):
             flats.append(Flat("OLX.kz", ad_url(base, a["href"]), location, p, views=olx_views({}, card),
                               photo_url=card_photo("OLX.kz", card, base, "img")))
     return flats, len(cards)
@@ -385,7 +502,7 @@ def saved_olx(soup, f):
     if "продажа квартир" not in title and not any("продажа квартир" in c for c in crumbs):
         raise ValueError("В сохранённой странице не подтверждена категория «Продажа квартир».")
     texts = [clean(x) for x in soup.stripped_strings]
-    if not any(x.casefold() == f.city.casefold() for x in texts):
+    if not any(same_city(x, f.city) for x in texts):
         raise ValueError("Город в объявлении не совпадает с городом поиска или не указан.")
     price_text = label(soup, '[data-testid="ad-price-container"]') or label(soup, '[data-testid="ad-price"]')
     price = money(price_text)
@@ -398,21 +515,27 @@ def saved_olx(soup, f):
 def catalog(source, f, page):
     k, e, o, n, _ = CITIES[f.city]
     if source == "Krisha.kz":
+        slug = k
         base = f"https://krisha.kz/prodazha/kvartiry/{k}/"
         params = {"das[price][to]": f.price, "das[live.square][from]": f.area,
                   "das[house.year][from]": f.year, "das[house.floor_num][from]": f.floors,
                   "das[flat.floor][from]": f.floor}
     elif source == "Этажи":
+        slug = e
         base = f"https://{e}.etagi.com/realty/"
         params = {"price_max": f.price, "square_min": f.area, "floor_min": f.floor,
                   "floors_min": f.floors, "building_year_min": f.year}
     elif source == "KN.kz":
+        slug = n
         base, params = f"https://www.kn.kz/{n}/prodazha-kvartir", {}
     else:
+        slug = o
         base = f"https://www.olx.kz/nedvizhimost/prodazha-kvartiry/{o}/"
         params = {"search[filter_float_price:to]": f.price, "search[filter_float_obshayaploshad:from]": f.area,
                   "search[filter_float_godpostroiki:from]": f.year, "search[filter_float_etazh:from]": f.floor,
                   "search[filter_float_etazhnost_doma:from]": f.floors}
+    if not slug:
+        raise ValueError(f"На {source} нет каталога для города {f.city}.")
     if page > 1:
         params["page"] = page
     return base, {k: int(v) if isinstance(v, float) and v.is_integer() else v

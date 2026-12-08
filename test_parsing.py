@@ -222,3 +222,15 @@ class ParsingTest(unittest.TestCase):
         with closing(load_workbook(without.book)) as wb:
             self.assertEqual(len(wb["Квартиры"]._images),0)
             self.assertEqual(wb["Квартиры"]["AE2"].hyperlink.target,url)
+
+    def test_unsupported_source_for_city_is_skipped_without_partial(self):
+        filters = replace(self.filters, city="Тараз")
+        flat = replace(self.flat, city="Тараз")
+        def catalog_scan(site, f, matched, progress, **opts):
+            matched(flat)
+            return 1, 1
+        with patch("parsing.scan_source", side_effect=catalog_scan):
+            result = collect(self.folder, filters, ["Этажи", "Krisha.kz"], lambda *_: None, self.stop, include_photos=False)
+        self.assertEqual(result.failed, [])
+        self.assertNotIn("_частично", result.book.stem)
+        self.assertEqual(result.found, 1)
