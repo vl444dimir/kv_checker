@@ -1,0 +1,25 @@
+# Python и окружение
+.venv/
+__pycache__/
+*.py[cod]
+
+# Сборка PyInstaller
+/build/
+/dist/
+/KvChecker.exe
+
+# Рабочие данные, базы, логи и настройки
+/.kv-*
+/настройки.json
+/настройки.*.tmp
+/*.log
+
+# Выгруженные и личные таблицы в корне (assets/template.xlsx остаётся в репо)
+/*.xlsx
+/~$*.xlsx
+
+# Сохранённые вручную страницы для импорта
+*.html
+*.htm
+*.mhtml
+*.mht
